@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory & Expenses{% endblock %}
+{% block page_subtitle %}Track supplies and farm costs{% endblock %}
+
+{% block content %}
+<ul class="nav nav-tabs mb-3" id="invTab">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#inventory-tab">Inventory</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#expenses-tab">Expenses</a></li>
+</ul>
+<div class="tab-content">
+<!-- Inventory Tab -->
+<div class="tab-pane fade show active" id="inventory-tab">
+    <div class="d-flex justify-content-between mb-3">
+        <div class="btn-group">
+            {% for cat in ['all','Seeds','Fertilizer','Pesticide','Equipment','Fuel'] %}
+            <a href="?category={{ cat }}" class="btn btn-sm {% if category == cat %}btn-success{% else %}btn-outline-success{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('inventory.add') }}" class="btn btn-success"><i class="fas fa-plus me-1"></i>Add Item</a>
+    </div>
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit Cost</th><th>Supplier</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for item in items %}
+                <tr {% if item.quantity <= item.low_stock_alert %}class="table-warning"{% endif %}>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ item.category }}</span></td>
+                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                    <td>₹{{ item.cost_per_unit }}</td>
+                    <td><small>{{ item.supplier or '-' }}</small></td>
+                    <td>
+                        {% if item.quantity <= item.low_stock_alert %}
+                        <span class="badge bg-danger">Low Stock</span>
+                        {% else %}
+                        <span class="badge bg-success">OK</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('inventory.edit', id=item.id) }}" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+                        <form method="POST" action="{{ url_for('inventory.delete', id=item.id) }}" class="d-inline"
+                              onsubmit="return confirm('Delete?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">No items. <a href="{{ url_for('inventory.add') }}">Add now</a></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- Expenses Tab -->
+<div class="tab-pane fade" id="expenses-tab">
+    <div class="row g-3">
+    <div class="col-lg-4">
+    <div class="card">
+        <div class="card-header bg-white">Add Expense</div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('inventory.add_expense') }}">
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option>Seeds</option><option>Fertilizer</option><option>Pesticide</option>
+                        <option>Fuel</option><option>Labor</option><option>Equipment</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <input type="text" name="description" class="form-control" placeholder="Brief description">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Amount (₹)</label>
+                    <input type="number" name="amount" class="form-control" step="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-success w-100">Record Expense</button>
+            </form>
+        </div>
+    </div>
+    </div>
+    <div class="col-lg-8">
+    <div class="card">
+        <div class="card-header bg-white">Recent Expenses</div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for exp in expenses %}
+                <tr>
+                    <td>{{ exp.date.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge bg-secondary">{{ exp.category }}</span></td>
+                    <td>{{ exp.description }}</td>
+                    <td class="fw-bold text-danger">₹{{ exp.amount }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No expenses recorded yet</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+    </div>
+</div>
+</div>
+{% endblock %}

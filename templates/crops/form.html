@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if crop else 'Add' }} Crop{% endblock %}
+{% block page_title %}{{ 'Edit' if crop else 'Add New' }} Crop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card">
+    <div class="card-header bg-white"><i class="fas fa-leaf text-success me-2"></i>Crop Details</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Crop Name *</label>
+                    <input type="text" name="name" class="form-control" value="{{ crop.name if crop else '' }}" required placeholder="e.g. Wheat, Rice">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Variety</label>
+                    <input type="text" name="variety" class="form-control" value="{{ crop.variety if crop else '' }}" placeholder="e.g. HD-2967">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Field Name</label>
+                    <input type="text" name="field_name" class="form-control" value="{{ crop.field_name if crop else '' }}" placeholder="e.g. North Field">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Area (Acres)</label>
+                    <input type="number" name="area_acres" class="form-control" step="0.1" value="{{ crop.area_acres if crop else '' }}" placeholder="0.0">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Planting Date</label>
+                    <input type="date" name="planting_date" class="form-control" value="{{ crop.planting_date.strftime('%Y-%m-%d') if crop and crop.planting_date else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Expected Harvest</label>
+                    <input type="date" name="expected_harvest" class="form-control" value="{{ crop.expected_harvest.strftime('%Y-%m-%d') if crop and crop.expected_harvest else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        {% for s in ['Growing','Harvested','Failed'] %}
+                        <option value="{{ s }}" {% if crop and crop.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Notes</label>
+                    <textarea name="notes" class="form-control" rows="3" placeholder="Any additional notes...">{{ crop.notes if crop else '' }}</textarea>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>{{ 'Update' if crop else 'Save' }} Crop
+                    </button>
+                    <a href="{{ url_for('crops.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Health - {{ animal.animal_type }}{% endblock %}
+{% block page_title %}{{ animal.animal_type }} Health Records{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+<div class="col-lg-4">
+<div class="card">
+    <div class="card-header bg-white"><i class="fas fa-heartbeat text-danger me-2"></i>Add Health Record</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Record Type</label>
+                <select name="record_type" class="form-select">
+                    <option>Vaccination</option>
+                    <option>Treatment</option>
+                    <option>Checkup</option>
+                    <option>Surgery</option>
+                    <option>Deworming</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="2" placeholder="Details of the treatment/vaccination..."></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Veterinarian</label>
+                <input type="text" name="vet_name" class="form-control" placeholder="Dr. Name">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cost (₹)</label>
+                <input type="number" name="cost" class="form-control" step="0.01">
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Add Record</button>
+        </form>
+    </div>
+</div>
+</div>
+<div class="col-lg-8">
+<div class="card">
+    <div class="card-header bg-white">Health History</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Vet</th><th>Cost</th></tr></thead>
+            <tbody>
+            {% for r in animal.health_records | sort(attribute='date', reverse=True) %}
+            <tr>
+                <td>{{ r.date.strftime('%d %b %Y') }}</td>
+                <td><span class="badge bg-info">{{ r.record_type }}</span></td>
+                <td><small>{{ r.description or '-' }}</small></td>
+                <td><small>{{ r.vet_name or '-' }}</small></td>
+                <td>₹{{ r.cost }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center py-4 text-muted">No health records yet</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<a href="{{ url_for('livestock.index') }}" class="btn btn-outline-secondary mt-3">← Back to Livestock</a>
+</div>
+</div>
+{% endblock %}

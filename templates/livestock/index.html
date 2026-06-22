@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Livestock{% endblock %}
+{% block page_title %}Livestock Management{% endblock %}
+{% block page_subtitle %}Manage your animals and health records{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('livestock.add') }}" class="btn btn-success"><i class="fas fa-plus me-1"></i>Add Animal</a>
+</div>
+<div class="row g-3">
+{% for animal in animals %}
+<div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h6 class="fw-bold mb-0">{{ animal.animal_type }}</h6>
+                    <small class="text-muted">{{ animal.breed or 'Unknown breed' }}</small>
+                </div>
+                <span class="badge {% if animal.health_status == 'Healthy' %}bg-success{% elif animal.health_status == 'Sick' %}bg-danger{% else %}bg-warning{% endif %}">
+                    {{ animal.health_status }}
+                </span>
+            </div>
+            <div class="row text-center border-top pt-2 mt-2">
+                <div class="col"><small class="text-muted">Count</small><br><strong>{{ animal.count }}</strong></div>
+                <div class="col"><small class="text-muted">Tag</small><br><strong>{{ animal.tag_number or 'N/A' }}</strong></div>
+                <div class="col"><small class="text-muted">Records</small><br><strong>{{ animal.health_records | length }}</strong></div>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0 d-flex gap-2">
+            <a href="{{ url_for('livestock.health', id=animal.id) }}" class="btn btn-sm btn-outline-info flex-fill">
+                <i class="fas fa-heartbeat me-1"></i>Health
+            </a>
+            <a href="{{ url_for('livestock.edit', id=animal.id) }}" class="btn btn-sm btn-outline-warning">
+                <i class="fas fa-edit"></i>
+            </a>
+            <form method="POST" action="{{ url_for('livestock.delete', id=animal.id) }}"
+                  onsubmit="return confirm('Delete this record?')">
+                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="col-12 text-center py-5 text-muted">
+    <i class="fas fa-horse fa-3x mb-3 d-block opacity-25"></i>
+    No livestock added yet. <a href="{{ url_for('livestock.add') }}">Add your first animal!</a>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div style="min-height:100vh;background:linear-gradient(135deg,#1b5e20,#33691e,#558b2f);display:flex;align-items:center;justify-content:center;">
+    <div class="card" style="width:440px;border-radius:20px;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#2e7d32,#1b5e20);padding:24px;text-align:center;">
+            <i class="fas fa-seedling fa-2x text-white mb-2"></i>
+            <h4 class="text-white fw-bold mb-0">Create Farm Account</h4>
+        </div>
+        <div class="card-body p-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Farm Name</label>
+                    <input type="text" name="farm_name" class="form-control" placeholder="e.g. Green Acres Farm">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+            <p class="text-center mt-3 mb-0 text-muted">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

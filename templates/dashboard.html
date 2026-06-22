@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ current_user.username }}!{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="border-color:#4caf50">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Active Crops</div>
+                    <div class="fs-2 fw-bold text-success">{{ crop_count }}</div>
+                </div>
+                <div class="stat-icon text-success"><i class="fas fa-leaf"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="border-color:#8d6e63">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Total Livestock</div>
+                    <div class="fs-2 fw-bold" style="color:#795548">{{ livestock_count }}</div>
+                </div>
+                <div class="stat-icon" style="color:#795548"><i class="fas fa-horse"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="border-color:#f44336">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Low Stock Alerts</div>
+                    <div class="fs-2 fw-bold text-danger">{{ low_stock }}</div>
+                </div>
+                <div class="stat-icon text-danger"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card" style="border-color:#ff9800">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Monthly Expenses</div>
+                    <div class="fs-2 fw-bold text-warning">₹{{ monthly_expenses }}</div>
+                </div>
+                <div class="stat-icon text-warning"><i class="fas fa-rupee-sign"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Recent Crops -->
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-leaf text-success me-2"></i>Active Crops</span>
+                <a href="{{ url_for('crops.add') }}" class="btn btn-sm btn-success">+ Add Crop</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Crop</th><th>Field</th><th>Area</th><th>Harvest</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for crop in recent_crops %}
+                    <tr>
+                        <td><strong>{{ crop.name }}</strong><br><small class="text-muted">{{ crop.variety or '' }}</small></td>
+                        <td>{{ crop.field_name or '-' }}</td>
+                        <td>{{ crop.area_acres }} ac</td>
+                        <td>{{ crop.expected_harvest.strftime('%d %b') if crop.expected_harvest else '-' }}</td>
+                        <td><span class="badge badge-{{ crop.status.lower() }} px-2 py-1">{{ crop.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No crops added yet</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Expense Chart -->
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <i class="fas fa-chart-pie text-warning me-2"></i>Expense Breakdown
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                {% if expense_by_cat %}
+                <canvas id="expenseChart" style="max-height:220px"></canvas>
+                {% else %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-chart-pie fa-3x mb-2 opacity-25"></i>
+                    <p>No expense data yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Upcoming Harvests -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <i class="fas fa-calendar-check text-info me-2"></i>Upcoming Harvests (30 days)
+            </div>
+            <div class="card-body">
+                {% for crop in upcoming_harvests %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background:#f1f8e9">
+                    <div>
+                        <strong>{{ crop.name }}</strong> - {{ crop.field_name or 'Unknown Field' }}
+                        <br><small class="text-muted">{{ crop.area_acres }} acres</small>
+                    </div>
+                    <span class="badge bg-success">{{ crop.expected_harvest.strftime('%d %b') }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No harvests in next 30 days</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <!-- Low Stock Alerts -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <i class="fas fa-exclamation-triangle text-danger me-2"></i>Low Stock Alerts
+            </div>
+            <div class="card-body">
+                {% for item in low_stock_items %}
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background:#fff3e0">
+                    <div>
+                        <strong>{{ item.name }}</strong>
+                        <br><small class="text-muted">{{ item.category }}</small>
+                    </div>
+                    <span class="badge bg-danger">{{ item.quantity }} {{ item.unit }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">All inventory levels are adequate ✅</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if expense_by_cat %}
+<script>
+const ctx = document.getElementById('expenseChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ expense_by_cat | map(attribute=0) | list | tojson }},
+        datasets: [{
+            data: {{ expense_by_cat | map(attribute=1) | list | tojson }},
+            backgroundColor: ['#4caf50','#ff9800','#2196f3','#9c27b0','#f44336','#795548'],
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endif %}
+{% endblock %}

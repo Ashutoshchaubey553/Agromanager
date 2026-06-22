@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Crops{% endblock %}
+{% block page_title %}Crops Management{% endblock %}
+{% block page_subtitle %}Track planting, growth, and harvest{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <div class="btn-group">
+        <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-success{% else %}btn-outline-success{% endif %}">All</a>
+        <a href="?status=Growing" class="btn btn-sm {% if status_filter == 'Growing' %}btn-success{% else %}btn-outline-success{% endif %}">Growing</a>
+        <a href="?status=Harvested" class="btn btn-sm {% if status_filter == 'Harvested' %}btn-success{% else %}btn-outline-success{% endif %}">Harvested</a>
+    </div>
+    <a href="{{ url_for('crops.add') }}" class="btn btn-success"><i class="fas fa-plus me-1"></i>Add Crop</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Crop / Variety</th><th>Field</th><th>Area (ac)</th><th>Planted</th><th>Harvest</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for crop in crops %}
+            <tr>
+                <td>
+                    <strong>{{ crop.name }}</strong>
+                    <br><small class="text-muted">{{ crop.variety or 'N/A' }}</small>
+                </td>
+                <td>{{ crop.field_name or '-' }}</td>
+                <td>{{ crop.area_acres }}</td>
+                <td>{{ crop.planting_date.strftime('%d %b %Y') if crop.planting_date else '-' }}</td>
+                <td>{{ crop.expected_harvest.strftime('%d %b %Y') if crop.expected_harvest else '-' }}</td>
+                <td>
+                    <span class="badge rounded-pill px-3 py-1 badge-{{ crop.status.lower() }}">{{ crop.status }}</span>
+                </td>
+                <td>
+                    <a href="{{ url_for('crops.activities', id=crop.id) }}" class="btn btn-xs btn-outline-info btn-sm" title="Log Activity"><i class="fas fa-tasks"></i></a>
+                    <a href="{{ url_for('crops.edit', id=crop.id) }}" class="btn btn-xs btn-outline-warning btn-sm"><i class="fas fa-edit"></i></a>
+                    <form method="POST" action="{{ url_for('crops.delete', id=crop.id) }}" class="d-inline"
+                          onsubmit="return confirm('Delete this crop?')">
+                        <button class="btn btn-xs btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center py-5 text-muted">
+                <i class="fas fa-seedling fa-3x mb-3 d-block opacity-25"></i>
+                No crops found. <a href="{{ url_for('crops.add') }}">Add your first crop!</a>
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

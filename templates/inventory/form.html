@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Item{% endblock %}
+{% block page_title %}{{ 'Edit' if item else 'Add' }} Inventory Item{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-6">
+<div class="card">
+    <div class="card-header bg-white"><i class="fas fa-box text-secondary me-2"></i>Item Details</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Item Name *</label>
+                    <input type="text" name="name" class="form-control" value="{{ item.name if item else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        {% for c in ['Seeds','Fertilizer','Pesticide','Equipment','Fuel','Other'] %}
+                        <option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Unit</label>
+                    <input type="text" name="unit" class="form-control" value="{{ item.unit if item else '' }}" placeholder="kg, L, unit...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" name="quantity" class="form-control" step="0.01" value="{{ item.quantity if item else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Low Stock Alert At</label>
+                    <input type="number" name="low_stock_alert" class="form-control" step="0.01" value="{{ item.low_stock_alert if item else 10 }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Cost Per Unit (₹)</label>
+                    <input type="number" name="cost_per_unit" class="form-control" step="0.01" value="{{ item.cost_per_unit if item else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Supplier</label>
+                    <input type="text" name="supplier" class="form-control" value="{{ item.supplier if item else '' }}">
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-success"><i class="fas fa-save me-1"></i>Save</button>
+                    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

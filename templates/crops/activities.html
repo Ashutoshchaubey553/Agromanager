@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Activities - {{ crop.name }}{% endblock %}
+{% block page_title %}{{ crop.name }} Activities{% endblock %}
+{% block page_subtitle %}Log and track all crop activities{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+<div class="col-lg-4">
+<div class="card">
+    <div class="card-header bg-white"><i class="fas fa-plus-circle text-success me-2"></i>Log Activity</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Activity Type</label>
+                <select name="activity_type" class="form-select">
+                    <option>Watering</option>
+                    <option>Fertilizing</option>
+                    <option>Pesticide</option>
+                    <option>Harvesting</option>
+                    <option>Plowing</option>
+                    <option>Weeding</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" value="{{ today }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Quantity / Amount Used</label>
+                <input type="text" name="quantity" class="form-control" placeholder="e.g. 50 kg, 5 L">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cost (₹)</label>
+                <input type="number" name="cost" class="form-control" step="0.01" placeholder="0.00">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Notes</label>
+                <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Log Activity</button>
+        </form>
+    </div>
+</div>
+</div>
+<div class="col-lg-8">
+<div class="card">
+    <div class="card-header bg-white"><i class="fas fa-history text-info me-2"></i>Activity History</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Date</th><th>Type</th><th>Quantity</th><th>Cost</th><th>Notes</th></tr></thead>
+            <tbody>
+            {% for act in crop.activities | sort(attribute='date', reverse=True) %}
+            <tr>
+                <td>{{ act.date.strftime('%d %b %Y') }}</td>
+                <td><span class="badge bg-success">{{ act.activity_type }}</span></td>
+                <td>{{ act.quantity or '-' }}</td>
+                <td>₹{{ act.cost }}</td>
+                <td><small class="text-muted">{{ act.notes or '-' }}</small></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center py-4 text-muted">No activities logged yet</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<a href="{{ url_for('crops.index') }}" class="btn btn-outline-secondary mt-3">← Back to Crops</a>
+</div>
+</div>
+{% endblock %}
